@@ -18,6 +18,7 @@ jobs:
           MYSQL_DATABASE: campus_club
           MYSQL_USER: campus
           MYSQL_PASSWORD: campus123456
+          TZ: Asia/Shanghai
         ports:
           - 3316:3306
         options: >-
@@ -47,6 +48,7 @@ jobs:
 
       - name: Run all 219 Maven automated tests
         env:
+          TZ: Asia/Shanghai
           SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3316/campus_club?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
           SPRING_DATASOURCE_USERNAME: campus
           SPRING_DATASOURCE_PASSWORD: campus123456
