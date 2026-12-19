@@ -1,0 +1,80 @@
+name: CI - Campus Club Automated Tests & Build
+
+on:
+  push:
+    branches: [main, test-enhancement]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  backend-tests:
+    name: Backend Tests (219 cases - Unit / MySQL / Redis / Concurrency)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root123456
+          MYSQL_DATABASE: campus_club
+          MYSQL_USER: campus
+          MYSQL_PASSWORD: campus123456
+        ports:
+          - 3316:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot123456"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=30
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6380:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Initialize MySQL schema & seed data
+        run: |
+          mysql -h 127.0.0.1 -P 3316 -uroot -proot123456 campus_club < backend/src/main/resources/db/init/01_schema.sql
+          mysql -h 127.0.0.1 -P 3316 -uroot -proot123456 campus_club < backend/src/main/resources/db/init/02_seed.sql
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Run all 219 Maven automated tests
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3316/campus_club?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+          SPRING_DATASOURCE_USERNAME: campus
+          SPRING_DATASOURCE_PASSWORD: campus123456
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6380
+        run: mvn -B -f backend/pom.xml test
+
+      - name: Upload Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-club-surefire-reports
+          path: backend/target/surefire-reports
+          retention-days: 14
+
+  frontend-check:
+    name: Frontend TypeScript & H5 Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install, type-check, and build H5
+        run: |
+          npm ci || npm install
+          npx vue-tsc --noEmit
+          npm run build:h5

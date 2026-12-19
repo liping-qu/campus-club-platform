@@ -36,5 +36,9 @@ git*.txt
 # 项目记忆与本地会话数据
 .workbuddy/
 
-# 个人笔记（不进仓库，仅本地保留）
-docs/
+# 个人笔记（仅忽略根目录 docs/，backend/docs/ 正常入库）
+/docs/
+
+# JMeter 运行产物（不入版本库）
+backend/bench/jmeter/results/
+backend/bench/jmeter/report/

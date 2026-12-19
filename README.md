@@ -1,5 +1,7 @@
 # 校园社团管理平台
 
+![CI](https://github.com/liping-qu/campus-club-platform/actions/workflows/ci.yml/badge.svg)
+
 ## 一、项目简介
 
 面向校园场景的社团与活动管理平台：学生端完成浏览社团、报名活动、签到与查看志愿时长；
@@ -12,6 +14,15 @@
 活动读缓存、traceId 贯穿的日志与指标、事务提交后投递的异步站内通知、活动增删改与状态机、
 签到 / 代签 / 志愿时长统计。目前 **219 个自动化测试全部通过**（含 40 线程真实并发用例、
 真 Redis 缓存用例），并有真实压测数据，见 [`backend/PERFORMANCE.md`](backend/PERFORMANCE.md)。
+
+### 测试与质量保障速览
+
+| 维度 | 规模 / 工具 | 文档与入口 |
+| --- | --- | --- |
+| 分层自动化测试 | **219 个用例全部通过**（Mockito 单测 + MockMvc 真库集成 + embedded-redis 缓存 + 40 线程真并发 & 破坏性验证） | `mvn -f backend/pom.xml test` |
+| 规范测试文档 | 测试计划、核心测试用例表（等价类 / 边界值 / 状态迁移 / 越权）、3 份真实缺陷报告与回归记录 | [`backend/docs/test/test-plan-and-cases.md`](backend/docs/test/test-plan-and-cases.md) / [`bug-reports.md`](backend/docs/test/bug-reports.md) |
+| 性能压测与故障演练 | Apache JMeter 5.6 压测计划 + `bench/loadtest.js`（详情 QPS +84%、列表 +146%、Redis 宕机 0 失败） | [`backend/PERFORMANCE.md`](backend/PERFORMANCE.md) / [`backend/bench/jmeter/`](backend/bench/jmeter/README.md) |
+| 持续集成（CI） | GitHub Actions 自动拉起 MySQL 8 + Redis 7 执行全量 219 个后端用例与前端构建检查 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 完整接口清单与逐项完成度见下文表格（以表格为准）。
 
@@ -40,7 +51,10 @@
 
 | 文档 | 内容 |
 | --- | --- |
+| [`backend/docs/test/test-plan-and-cases.md`](backend/docs/test/test-plan-and-cases.md) | 测试计划与核心测试用例表（报名并发、签到 30 分钟窗口边界、状态机、权限、缓存） |
+| [`backend/docs/test/bug-reports.md`](backend/docs/test/bug-reports.md) | 标准缺陷报告记录（通配符越权、阶段推导错位、P99 长尾与冷启动偏差） |
 | [`backend/PERFORMANCE.md`](backend/PERFORMANCE.md) | 压测方法、真实数据与限制说明 |
+| [`backend/bench/jmeter/README.md`](backend/bench/jmeter/README.md) | JMeter 5.6 非 GUI 压测脚本与 HTML 报告生成说明 |
 | [`backend/docs/async-notification.md`](backend/docs/async-notification.md) | 异步通知的取舍，以及改造为 MQ 的清单 |
 
 ### 前端代码位置
